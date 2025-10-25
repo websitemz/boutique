@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html lang="pt-MZ">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUMIÈRE | Boutique de Luxo - Moçambique</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <style>
+        /* Reset e configurações gerais */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Playfair Display', 'Cormorant Garamond', serif;
+        }
+
+        :root {
+            --primary: #f9f5f0;
+            --secondary: #e8d5c4;
+            --accent: #c19a6b;
+            --dark: #2a2a2a;
+            --text: #3d3d3d;
+            --light: #ffffff;
+            --gold: #d4af37;
+            --mz-green: #009639;
+            --mz-yellow: #f7d618;
+            --mz-red: #dc241f;
+            --mz-black: #000000;
+        }
+
+        body {
+            background-color: var(--primary);
+            color: var(--text);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header e Navegação */
+        header {
+            background-color: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            transition: all 0.4s ease;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .header-scrolled {
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            padding: 10px 0;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            transition: all 0.4s ease;
+        }
+
+        .header-scrolled .header-container {
+            padding: 10px 0;
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            color: var(--dark);
+            position: relative;
+        }
+
+        .logo::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 40px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--mz-green), var(--mz-yellow), var(--mz-red), var(--mz-black));
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav ul li {
+            margin-left: 40px;
+            position: relative;
+        }
+
+        nav ul li a {
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 500;
+            font-size: 16px;
+            letter-spacing: 1px;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        nav ul li a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background-color: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        nav ul li a:hover::after {
+            width: 100%;
+        }
+
+        nav ul li a:hover {
+            color: var(--accent);
+        }
+
+        .icons {
+            display: flex;
+            gap: 25px;
+        }
+
+        .icons i {
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .icons i:hover {
+            color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: var(--accent);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: Arial, sans-serif;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            background: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)), 
+                        url('https://images.unsplash.com/photo-1566479179816-d0e61b0d0c87?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');
+            background-size: cover;
+            background-position: center 30%;
+            display: flex;
+            align-items: center;
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(193, 154, 107, 0.2) 0%, rgba(42, 42, 42, 0.4) 100%);
+        }
+
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero h1 {
+            font-size: 72px;
+            margin-bottom: 20px;
+            font-weight: 300;
+            letter-spacing: 3px;
+            line-height: 1.1;
+        }
+
+        .hero p {
+            font-size: 20px;
+            margin-bottom: 40px;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: transparent;
+            color: white;
+            padding: 15px 40px;
+            text-decoration: none;
+            border: 2px solid white;
+            border-radius: 0;
+            font-weight: 500;
+            letter-spacing: 2px;
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 100%;
+            background-color: white;
+            transition: width 0.4s;
+            z-index: -1;
+        }
+
+        .btn:hover::before {
+            width: 100%;
+        }
+
+        .btn:hover {
+            color: var(--dark);
+        }
+
+        /* Seção de Links para Redes Sociais */
+        .social-links-section {
+            padding: 120px 0;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            text-align: center;
+        }
+
+        .social-links-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .social-title {
+            font-size: 42px;
+            margin-bottom: 20px;
+            color: var(--dark);
+            font-weight: 300;
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        .social-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--mz-green), var(--mz-yellow), var(--mz-red), var(--mz-black));
+        }
+
+        .social-subtitle {
+            font-size: 18px;
+            margin-bottom: 60px;
+            color: var(--text);
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .social-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .social-button {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            background: white;
+            padding: 25px 30px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: var(--text);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .social-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.7s;
+        }
+
+        .social-button:hover::before {
+            left: 100%;
+        }
+
+        .social-button:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .social-icon {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-size: 24px;
+            margin-right: 20px;
+            transition: all 0.3s;
+        }
+
+        .social-button:hover .social-icon {
+            transform: scale(1.1);
+        }
+
+        .social-text {
+            text-align: left;
+        }
+
+        .social-platform {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .social-handle {
+            font-size: 14px;
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        /* Cores específicas para cada rede social */
+        .instagram {
+            color: #E4405F;
+        }
+        .instagram-bg {
+            background-color: rgba(228, 64, 95, 0.1);
+        }
+
+        .facebook {
+            color: #1877F2;
+        }
+        .facebook-bg {
+            background-color: rgba(24, 119, 242, 0.1);
+        }
+
+        .pinterest {
+            color: #BD081C;
+        }
+        .pinterest-bg {
+            background-color: rgba(189, 8, 28, 0.1);
+        }
+
+        .tiktok {
+            color: #000000;
+        }
+        .tiktok-bg {
+            background-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .youtube {
+            color: #FF0000;
+        }
+        .youtube-bg {
+            background-color: rgba(255, 0, 0, 0.1);
+        }
+
+        .whatsapp {
+            color: #25D366;
+        }
+        .whatsapp-bg {
+            background-color: rgba(37, 211, 102, 0.1);
+        }
+
+        .spotify {
+            color: #1DB954;
+        }
+        .spotify-bg {
+            background-color: rgba(29, 185, 84, 0.1);
+        }
+
+        /* Seção de Coleções */
+        .section-title {
+            text-align: center;
+            margin: 100px 0 60px;
+            position: relative;
+        }
+
+        .section-title h2 {
+            font-size: 42px;
+            font-weight: 300;
+            color: var(--dark);
+            display: inline-block;
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        .section-title h2::after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--mz-green), var(--mz-yellow), var(--mz-red), var(--mz-black));
+            margin: 15px auto 0;
+        }
+
+        .collections {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 100px;
+        }
+
+        .collection-item {
+            position: relative;
+            overflow: hidden;
+            height: 500px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.5s, box-shadow 0.5s;
+            border-radius: 10px;
+        }
+
+        .collection-item:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .collection-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.7s;
+        }
+
+        .collection-item:hover img {
+            transform: scale(1.05);
+        }
+
+        .collection-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+            padding: 30px;
+            color: white;
+            transform: translateY(10px);
+            transition: transform 0.5s;
+            border-radius: 0 0 10px 10px;
+        }
+
+        .collection-item:hover .collection-info {
+            transform: translateY(0);
+        }
+
+        .collection-info h3 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            font-weight: 400;
+        }
+
+        .collection-info p {
+            opacity: 0.8;
+            font-size: 16px;
+        }
+
+        /* Seção Sobre */
+        .about {
+            background-color: var(--dark);
+            color: white;
+            padding: 120px 0;
+            position: relative;
+        }
+
+        .about::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://images.unsplash.com/photo-1548036328-c9fa89d128fa?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2069&q=80') center/cover no-repeat;
+            opacity: 0.1;
+        }
+
+        .about-content {
+            display: flex;
+            align-items: center;
+            gap: 80px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .about-img {
+            flex: 1;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .about-img img {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: transform 0.7s;
+        }
+
+        .about-img:hover img {
+            transform: scale(1.03);
+        }
+
+        .about-text {
+            flex: 1;
+        }
+
+        .about-text h2 {
+            font-size: 42px;
+            margin-bottom: 30px;
+            color: white;
+            font-weight: 300;
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        .about-text h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 80px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--mz-green), var(--mz-yellow), var(--mz-red), var(--mz-black));
+        }
+
+        .about-text p {
+            margin-bottom: 25px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 17px;
+            line-height: 1.8;
+        }
+
+        .btn-light {
+            display: inline-block;
+            background-color: transparent;
+            color: white;
+            padding: 15px 40px;
+            text-decoration: none;
+            border: 2px solid white;
+            border-radius: 10px;
+            font-weight: 500;
+            letter-spacing: 2px;
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .btn-light::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 100%;
+            background-color: white;
+            transition: width 0.4s;
+            z-index: -1;
+        }
+
+        .btn-light:hover::before {
+            width: 100%;
+        }
+
+        .btn-light:hover {
+            color: var(--dark);
+        }
+
+        /* Categorias de Produtos */
+        .categories {
+            padding: 60px 0;
+            text-align: center;
+        }
+
+        .category-buttons {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 60px;
+        }
+
+        .category-btn {
+            background: transparent;
+            border: 1px solid var(--accent);
+            padding: 12px 30px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.4s;
+            font-weight: 500;
+            letter-spacing: 1px;
+            color: var(--text);
+        }
+
+        .category-btn.active, .category-btn:hover {
+            background-color: var(--accent);
+            color: white;
+        }
+
+        /* Seção de Destaques */
+        .featured-products {
+            padding: 100px 0;
+            background-color: var(--primary);
+        }
+
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 40px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            transition: transform 0.4s, box-shadow 0.4s;
+            position: relative;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        .product-img {
+            height: 350px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .product-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.7s;
+        }
+
+        .product-card:hover .product-img img {
+            transform: scale(1.05);
+        }
+
+        .product-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(90deg, var(--mz-green), var(--mz-yellow));
+            color: white;
+            padding: 5px 10px;
+            font-size: 12px;
+            letter-spacing: 1px;
+            border-radius: 5px;
+        }
+
+        .product-info {
+            padding: 25px;
+            text-align: center;
+        }
+
+        .product-info h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: var(--dark);
+            font-weight: 400;
+        }
+
+        .product-price {
+            color: var(--accent);
+            font-weight: 600;
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .btn-product {
+            display: inline-block;
+            background-color: transparent;
+            color: var(--dark);
+            padding: 12px 30px;
+            text-decoration: none;
+            border: 1px solid var(--dark);
+            border-radius: 30px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            transition: all 0.4s;
+            width: 100%;
+        }
+
+        .btn-product:hover {
+            background-color: var(--dark);
+            color: white;
+        }
+
+        /* Mapa de Localização */
+        .location {
+            padding: 120px 0;
+            background-color: white;
+        }
+
+        .location-container {
+            display: flex;
+            gap: 80px;
+            align-items: center;
+        }
+
+        .location-info {
+            flex: 1;
+        }
+
+        .location-info h2 {
+            font-size: 42px;
+            margin-bottom: 30px;
+            color: var(--dark);
+            font-weight: 300;
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        .location-info h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 80px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--mz-green), var(--mz-yellow), var(--mz-red), var(--mz-black));
+        }
+
+        .location-info p {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 17px;
+        }
+
+        .location-info i {
+            color: var(--accent);
+            width: 20px;
+            text-align: center;
+        }
+
+        .map-container {
+            flex: 1;
+            height: 500px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        #map {
+            height: 100%;
+            width: 100%;
+        }
+
+        /* Newsletter */
+        .newsletter {
+            background: linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.8)), 
+                        url('https://images.unsplash.com/photo-1558769132-cb25e5b83572?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 120px 0;
+            text-align: center;
+        }
+
+        .newsletter h2 {
+            font-size: 42px;
+            margin-bottom: 20px;
+            font-weight: 300;
+        }
+
+        .newsletter p {
+            max-width: 600px;
+            margin: 0 auto 50px;
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .newsletter-form {
+            display: flex;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .newsletter-form input {
+            flex: 1;
+            padding: 18px 25px;
+            border: none;
+            border-radius: 30px 0 0 30px;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .newsletter-form button {
+            background: linear-gradient(90deg, var(--mz-green), var(--mz-yellow));
+            color: white;
+            border: none;
+            padding: 0 35px;
+            border-radius: 0 30px 30px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        .newsletter-form button:hover {
+            opacity: 0.9;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 100px 0 40px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 50px;
+            margin-bottom: 60px;
+        }
+
+        .footer-column h3 {
+            font-size: 20px;
+            margin-bottom: 25px;
+            position: relative;
+            padding-bottom: 10px;
+            font-weight: 400;
+        }
+
+        .footer-column h3::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 40px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--mz-green), var(--mz-yellow), var(--mz-red), var(--mz-black));
+        }
+
+        .footer-column ul {
+            list-style: none;
+        }
+
+        .footer-column ul li {
+            margin-bottom: 12px;
+        }
+
+        .footer-column ul li a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: color 0.3s;
+            font-size: 15px;
+        }
+
+        .footer-column ul li a:hover {
+            color: var(--accent);
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .social-icons a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            color: white;
+            transition: all 0.3s;
+        }
+
+        .social-icons a:hover {
+            background-color: var(--accent);
+            transform: translateY(-3px);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+        }
+
+        /* Modal do Carrinho */
+        .cart-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 100%;
+            max-width: 450px;
+            height: 100%;
+            background-color: white;
+            box-shadow: -5px 0 25px rgba(0, 0, 0, 0.15);
+            z-index: 1100;
+            overflow-y: auto;
+            border-radius: 10px 0 0 10px;
+        }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-header h2 {
+            font-size: 24px;
+            color: var(--dark);
+            font-weight: 400;
+        }
+
+        .close-cart {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text);
+            transition: color 0.3s;
+        }
+
+        .close-cart:hover {
+            color: var(--accent);
+        }
+
+        .cart-items {
+            padding: 25px;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 15px;
+            padding: 20px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-item-img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+
+        .cart-item-details {
+            flex: 1;
+        }
+
+        .cart-item-details h4 {
+            margin-bottom: 8px;
+            color: var(--dark);
+            font-weight: 500;
+        }
+
+        .cart-item-price {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .cart-item-quantity {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .quantity-btn {
+            background: var(--primary);
+            border: 1px solid #ddd;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quantity-btn:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .remove-item {
+            color: #ff6b6b;
+            background: none;
+            border: none;
+            cursor: pointer;
+            margin-top: 8px;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        .remove-item:hover {
+            color: #ff5252;
+        }
+
+        .cart-total {
+            padding: 25px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .cart-actions {
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+
+        /* Responsividade */
+        @media (max-width: 1024px) {
+            .hero h1 {
+                font-size: 60px;
+            }
+            
+            .about-content, .location-container {
+                gap: 50px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                padding: 15px 0;
+            }
+
+            nav ul {
+                margin: 15px 0;
+            }
+
+            nav ul li {
+                margin: 0 15px;
+            }
+
+            .hero h1 {
+                font-size: 48px;
+            }
+
+            .hero p {
+                font-size: 18px;
+            }
+
+            .about-content, .location-container {
+                flex-direction: column;
+            }
+
+            .newsletter-form {
+                flex-direction: column;
+            }
+
+            .newsletter-form input {
+                border-radius: 30px;
+                margin-bottom: 10px;
+            }
+
+            .newsletter-form button {
+                border-radius: 30px;
+                padding: 15px;
+            }
+
+            .cart-modal {
+                width: 100%;
+                max-width: 100%;
+            }
+
+            .section-title h2 {
+                font-size: 36px;
+            }
+
+            .social-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 28px;
+            }
+
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .hero h1 {
+                font-size: 36px;
+            }
+
+            .section-title h2 {
+                font-size: 30px;
+            }
+
+            .category-buttons {
+                gap: 10px;
+            }
+
+            .category-btn {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+
+            .social-title {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header id="header">
+        <div class="container header-container">
+            <div class="logo">LUMIÈRE</div>
+            <nav>
+                <ul>
+                    <li><a href="#inicio">Início</a></li>
+                    <li><a href="#colecoes">Coleções</a></li>
+                    <li><a href="#produtos">Produtos</a></li>
+                    <li><a href="#sobre">Sobre</a></li>
+                    <li><a href="#social">Redes Sociais</a></li>
+                    <li><a href="#localizacao">Localização</a></li>
+                </ul>
+            </nav>
+            <div class="icons">
+                <i class="fas fa-search"></i>
+                <i class="fas fa-shopping-bag" id="cart-icon">
+                    <span class="cart-count">0</span>
+                </i>
+                <i class="fas fa-user"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="inicio">
+        <div class="container hero-content">
+            <h1>ELEGÂNCIA ATEMPORAL</h1>
+            <p>Descubra peças exclusivas que combinam artesanato refinado e design contemporâneo em Moçambique</p>
+            <a href="#colecoes" class="btn">Explorar Coleção</a>
+        </div>
+    </section>
+
+    <!-- Coleções -->
+    <section class="container" id="colecoes">
+        <div class="section-title">
+            <h2>Nossas Coleções</h2>
+        </div>
+        <div class="collections">
+            <div class="collection-item">
+                <img src="https://images.unsplash.com/photo-1595777457583-95e059d581b8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1974&q=80" alt="Coleção Primavera">
+                <div class="collection-info">
+                    <h3>Coleção Primavera</h3>
+                    <p>Peças leves e fluidas inspiradas na renovação da estação</p>
+                </div>
+            </div>
+            <div class="collection-item">
+                <img src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" alt="Coleção Noite">
+                <div class="collection-info">
+                    <h3>Coleção Noite</h3>
+                    <p>Elegância sofisticada para momentos especiais</p>
+                </div>
+            </div>
+            <div class="collection-item">
+                <img src="https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" alt="Coleção Essencial">
+                <div class="collection-info">
+                    <h3>Coleção Essencial</h3>
+                    <p>Peças atemporais para o guarda-roupa moderno</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Página de Links para Redes Sociais -->
+    <section class="social-links-section" id="social">
+        <div class="container social-links-container">
+            <h2 class="social-title">Nossas Redes Sociais</h2>
+            <p class="social-subtitle">Siga a LUMIÈRE nas redes sociais e fique por dentro das novidades, lançamentos e inspirações de estilo em Moçambique.</p>
+            
+            <div class="social-buttons">
+                <a href="https://instagram.com/lumiereboutique_mz" target="_blank" class="social-button">
+                    <div class="social-icon instagram-bg">
+                        <i class="fab fa-instagram instagram"></i>
+                    </div>
+                    <div class="social-text">
+                        <div class="social-platform">Instagram</div>
+                        <div class="social-handle">@lumiereboutique_mz</div>
+                    </div>
+                </a>
+                
+                <a href="https://facebook.com/lumiereboutiquemz" target="_blank" class="social-button">
+                    <div class="social-icon facebook-bg">
+                        <i class="fab fa-facebook-f facebook"></i>
+                    </div>
+                    <div class="social-text">
+                        <div class="social-platform">Facebook</div>
+                        <div class="social-handle">/lumiereboutiquemz</div>
+                    </div>
+                </a>
+                
+                <a href="https://pinterest.com/lumiereboutique_mz" target="_blank" class="social-button">
+                    <div class="social-icon pinterest-bg">
+                        <i class="fab fa-pinterest pinterest"></i>
+                    </div>
+                    <div class="social-text">
+                        <div class="social-platform">Pinterest</div>
+                        <div class="social-handle">@lumiereboutique_mz</div>
+                    </div>
+                </a>
+                
+                <a href="https://tiktok.com/@lumiereboutique_mz" target="_blank" class="social-button">
+                    <div class="social-icon tiktok-bg">
+                        <i class="fab fa-tiktok tiktok"></i>
+                    </div>
+                    <div class="social-text">
+                        <div class="social-platform">TikTok</div>
+                        <div class="social-handle">@lumiereboutique_mz</div>
+                    </div>
+                </a>
+                
+                <a href="https://wa.me/258845678901" target="_blank" class="social-button">
+                    <div class="social-icon whatsapp-bg">
+                        <i class="fab fa-whatsapp whatsapp"></i>
+                    </div>
+                    <div class="social-text">
+                        <div class="social-platform">WhatsApp</div>
+                        <div class="social-handle">+258 84 567 8901</div>
+                    </div>
+                </a>
+            </div>
+            
+            <p style="font-size: 16px; color: var(--text);">Clique em qualquer rede social para nos seguir e fazer parte da nossa comunidade em Moçambique!</p>
+        </div>
+    </section>
+
+    <!-- Categorias de Produtos -->
+    <section class="categories">
+        <div class="container">
+            <div class="category-buttons">
+                <button class="category-btn active" data-category="all">Todos</button>
+                <button class="category-btn" data-category="vestidos">Vestidos</button>
+                <button class="category-btn" data-category="blusas">Blusas</button>
+                <button class="category-btn" data-category="calcas">Calças</button>
+                <button class="category-btn" data-category="acessorios">Acessórios</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Produtos em Destaque -->
+    <section class="featured-products" id="produtos">
+        <div class="container">
+            <div class="section-title">
+                <h2>Destaques da Temporada</h2>
+            </div>
+            <div class="products" id="products-container">
+                <!-- Produtos serão carregados via JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Sobre -->
+    <section class="about" id="sobre">
+        <div class="container">
+            <div class="about-content">
+                <div class="about-img">
+                    <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" alt="Sobre a Boutique">
+                </div>
+                <div class="about-text">
+                    <h2>Nossa História</h2>
+                    <p>Fundada em 2015 em Maputo, a LUMIÈRE nasceu da paixão por moda sofisticada e atemporal. Nossa missão é oferecer peças exclusivas que combinam qualidade, conforto e estilo incomparável para a mulher moçambicana moderna.</p>
+                    <p>Cada item de nossa coleção é cuidadosamente selecionado, priorizando materiais sustentáveis e técnicas de produção éticas. Trabalhamos com artesãos locais para incorporar elementos da cultura moçambicana em designs contemporâneos.</p>
+                    <p>Nossa equipe de estilistas moçambicanos e internacionais trabalha em conjunto para criar peças que celebram a individualidade e a beleza única de cada cliente, com um toque de elegância africana.</p>
+                    <a href="#localizacao" class="btn-light">Visite Nossa Loja</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mapa de Localização -->
+    <section class="location" id="localizacao">
+        <div class="container">
+            <div class="section-title">
+                <h2>Nossa Localização</h2>
+            </div>
+            <div class="location-container">
+                <div class="location-info">
+                    <h2>Visite Nossa Loja Física</h2>
+                    <p><i class="fas fa-map-marker-alt"></i> Avenida Julius Nyerere, 123 - Maputo, Moçambique</p>
+                    <p><i class="fas fa-phone"></i> +258 84 567 8901</p>
+                    <p><i class="fas fa-envelope"></i> contato@lumiereboutique.co.mz</p>
+                    <p><i class="fas fa-clock"></i> Segunda a Sexta: 9h às 19h</p>
+                    <p><i class="fas fa-clock"></i> Sábados: 9h às 17h</p>
+                    <p><i class="fas fa-clock"></i> Domingos: 10h às 15h</p>
+                    <a href="https://maps.google.com/?q=Avenida Julius Nyerere, Maputo, Moçambique" target="_blank" class="btn" style="margin-top: 30px; background-color: var(--dark); border-color: var(--dark);">Como Chegar</a>
+                </div>
+                <div class="map-container">
+                    <div id="map"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Newsletter -->
+    <section class="newsletter">
+        <div class="container">
+            <h2>Junte-se à Nossa Comunidade</h2>
+            <p>Receba novidades, promoções exclusivas e inspirações de estilo diretamente no seu e-mail.</p>
+            <form class="newsletter-form" id="newsletter-form">
+                <input type="email" placeholder="Seu melhor e-mail" required>
+                <button type="submit">Assinar</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>LUMIÈRE</h3>
+                    <p>Moda sofisticada para mulheres elegantes que valorizam qualidade e estilo atemporal em Moçambique.</p>
+                    <div class="social-icons">
+                        <a href="https://instagram.com/lumiereboutique_mz" target="_blank"><i class="fab fa-instagram"></i></a>
+                        <a href="https://facebook.com/lumiereboutiquemz" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                        <a href="https://pinterest.com/lumiereboutique_mz" target="_blank"><i class="fab fa-pinterest"></i></a>
+                        <a href="https://tiktok.com/@lumiereboutique_mz" target="_blank"><i class="fab fa-tiktok"></i></a>
+                    </div>
+                </div>
+                <div class="footer-column">
+                    <h3>Links Rápidos</h3>
+                    <ul>
+                        <li><a href="#inicio">Início</a></li>
+                        <li><a href="#sobre">Sobre Nós</a></li>
+                        <li><a href="#colecoes">Coleções</a></li>
+                        <li><a href="#produtos">Produtos</a></li>
+                        <li><a href="#social">Redes Sociais</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Categorias</h3>
+                    <ul>
+                        <li><a href="#" data-category="vestidos">Vestidos</a></li>
+                        <li><a href="#" data-category="blusas">Blusas</a></li>
+                        <li><a href="#" data-category="calcas">Calças</a></li>
+                        <li><a href="#" data-category="saias">Saias</a></li>
+                        <li><a href="#" data-category="acessorios">Acessórios</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Contato</h3>
+                    <ul>
+                        <li><i class="fas fa-map-marker-alt"></i> Av. Julius Nyerere, 123 - Maputo</li>
+                        <li><i class="fas fa-phone"></i> +258 84 567 8901</li>
+                        <li><i class="fas fa-envelope"></i> contato@lumiereboutique.co.mz</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2023 LUMIÈRE Boutique Moçambique. Todos os direitos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal do Carrinho -->
+    <div class="overlay" id="overlay"></div>
+    <div class="cart-modal" id="cart-modal">
+        <div class="cart-header">
+            <h2>Seu Carrinho</h2>
+            <button class="close-cart" id="close-cart">&times;</button>
+        </div>
+        <div class="cart-items" id="cart-items">
+            <!-- Itens do carrinho serão carregados aqui -->
+        </div>
+        <div class="cart-total">
+            <span>Total:</span>
+            <span id="cart-total-price">MT 0,00</span>
+        </div>
+        <div class="cart-actions">
+            <button class="btn-product" id="checkout-btn">Finalizar Compra</button>
+            <button class="btn-product" style="background: transparent; color: var(--dark); border: 1px solid var(--dark);" id="continue-shopping">Continuar Comprando</button>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Dados dos produtos com preços em Metical
+        const products = [
+            {
+                id: 1,
+                name: "Vestido Longo Fluido",
+                price: 4899.90,
+                category: "vestidos",
+                image: "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2069&q=80",
+                badge: "Novo"
+            },
+            {
+                id: 2,
+                name: "Blusa de Seda Pura",
+                price: 2999.90,
+                category: "blusas",
+                image: "https://images.unsplash.com/photo-1581044777550-4cfa60707c03?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2069&q=80",
+                badge: "Mais Vendido"
+            },
+            {
+                id: 3,
+                name: "Calça Alfaiataria Premium",
+                price: 3499.90,
+                category: "calcas",
+                image: "https://images.unsplash.com/photo-1542272604-787c3835535d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80"
+            },
+            {
+                id: 4,
+                name: "Bolsa de Couro Legítimo",
+                price: 5899.90,
+                category: "acessorios",
+                image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2071&q=80",
+                badge: "Edição Limitada"
+            },
+            {
+                id: 5,
+                name: "Vestido Midi com Detalhes",
+                price: 4299.90,
+                category: "vestidos",
+                image: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1974&q=80"
+            },
+            {
+                id: 6,
+                name: "Blusa Manga Borboleta",
+                price: 2399.90,
+                category: "blusas",
+                image: "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2080&q=80"
+            },
+            {
+                id: 7,
+                name: "Calça de Linho Natural",
+                price: 2799.90,
+                category: "calcas",
+                image: "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80"
+            },
+            {
+                id: 8,
+                name: "Colar Pérolas Barrocas",
+                price: 1899.90,
+                category: "acessorios",
+                image: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80",
+                badge: "Exclusivo"
+            }
+        ];
+
+        // Estado do carrinho
+        let cart = [];
+        let currentCategory = 'all';
+
+        // Elementos DOM
+        const productsContainer = document.getElementById('products-container');
+        const categoryButtons = document.querySelectorAll('.category-btn');
+        const cartIcon = document.getElementById('cart-icon');
+        const cartModal = document.getElementById('cart-modal');
+        const closeCart = document.getElementById('close-cart');
+        const overlay = document.getElementById('overlay');
+        const cartItems = document.getElementById('cart-items');
+        const cartTotalPrice = document.getElementById('cart-total-price');
+        const cartCount = document.querySelector('.cart-count');
+        const checkoutBtn = document.getElementById('checkout-btn');
+        const continueShopping = document.getElementById('continue-shopping');
+        const newsletterForm = document.getElementById('newsletter-form');
+        const header = document.getElementById('header');
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            renderProducts();
+            initMap();
+            setupEventListeners();
+            
+            // Header scroll effect
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 100) {
+                    header.classList.add('header-scrolled');
+                } else {
+                    header.classList.remove('header-scrolled');
+                }
+            });
+        });
+
+        // Renderizar produtos
+        function renderProducts() {
+            productsContainer.innerHTML = '';
+            
+            const filteredProducts = currentCategory === 'all' 
+                ? products 
+                : products.filter(product => product.category === currentCategory);
+            
+            filteredProducts.forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'product-card';
+                productCard.innerHTML = `
+                    <div class="product-img">
+                        <img src="${product.image}" alt="${product.name}">
+                        ${product.badge ? `<div class="product-badge">${product.badge}</div>` : ''}
+                    </div>
+                    <div class="product-info">
+                        <h3>${product.name}</h3>
+                        <p class="product-price">MT ${product.price.toFixed(2)}</p>
+                        <button class="btn-product add-to-cart" data-id="${product.id}">Adicionar ao Carrinho</button>
+                    </div>
+                `;
+                productsContainer.appendChild(productCard);
+            });
+
+            // Adicionar event listeners aos botões de adicionar ao carrinho
+            document.querySelectorAll('.add-to-cart').forEach(button => {
+                button.addEventListener('click', function() {
+                    const productId = parseInt(this.getAttribute('data-id'));
+                    addToCart(productId);
+                });
+            });
+        }
+
+        // Configurar event listeners
+        function setupEventListeners() {
+            // Filtros de categoria
+            categoryButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const category = this.getAttribute('data-category');
+                    
+                    // Atualizar botões ativos
+                    categoryButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Atualizar categoria atual e renderizar produtos
+                    currentCategory = category;
+                    renderProducts();
+                });
+            });
+
+            // Links de categoria no footer
+            document.querySelectorAll('.footer-column a[data-category]').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const category = this.getAttribute('data-category');
+                    
+                    // Atualizar botões ativos
+                    categoryButtons.forEach(btn => btn.classList.remove('active'));
+                    document.querySelector(`.category-btn[data-category="${category}"]`).classList.add('active');
+                    
+                    // Atualizar categoria atual e renderizar produtos
+                    currentCategory = category;
+                    renderProducts();
+                    
+                    // Rolar para a seção de produtos
+                    document.getElementById('produtos').scrollIntoView({ behavior: 'smooth' });
+                });
+            });
+
+            // Carrinho
+            cartIcon.addEventListener('click', openCart);
+            closeCart.addEventListener('click', closeCartModal);
+            overlay.addEventListener('click', closeCartModal);
+            continueShopping.addEventListener('click', closeCartModal);
+            checkoutBtn.addEventListener('click', checkout);
+
+            // Newsletter
+            newsletterForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const email = this.querySelector('input[type="email"]').value;
+                alert(`Obrigada por assinar nossa newsletter! Enviaremos novidades para: ${email}`);
+                this.reset();
+            });
+
+            // Navegação suave
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    if (targetId === '#') return;
+                    
+                    const targetElement = document.querySelector(targetId);
+                    if (targetElement) {
+                        targetElement.scrollIntoView({
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+        }
+
+        // Funções do carrinho
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const existingItem = cart.find(item => item.id === productId);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    ...product,
+                    quantity: 1
+                });
+            }
+            
+            updateCart();
+            openCart();
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            updateCart();
+        }
+
+        function updateCart() {
+            // Atualizar contador do carrinho
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            cartCount.textContent = totalItems;
+            
+            // Atualizar itens do carrinho
+            cartItems.innerHTML = '';
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p style="text-align: center; padding: 20px;">Seu carrinho está vazio</p>';
+                cartTotalPrice.textContent = 'MT 0,00';
+                return;
+            }
+            
+            let totalPrice = 0;
+            
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                totalPrice += itemTotal;
+                
+                const cartItem = document.createElement('div');
+                cartItem.className = 'cart-item';
+                cartItem.innerHTML = `
+                    <img src="${item.image}" alt="${item.name}" class="cart-item-img">
+                    <div class="cart-item-details">
+                        <h4>${item.name}</h4>
+                        <p class="cart-item-price">MT ${item.price.toFixed(2)}</p>
+                        <div class="cart-item-quantity">
+                            <button class="quantity-btn decrease" data-id="${item.id}">-</button>
+                            <span>${item.quantity}</span>
+                            <button class="quantity-btn increase" data-id="${item.id}">+</button>
+                        </div>
+                        <button class="remove-item" data-id="${item.id}">Remover</button>
+                    </div>
+                `;
+                cartItems.appendChild(cartItem);
+            });
+            
+            // Atualizar preço total
+            cartTotalPrice.textContent = `MT ${totalPrice.toFixed(2)}`;
+            
+            // Adicionar event listeners aos botões de quantidade e remover
+            document.querySelectorAll('.quantity-btn.decrease').forEach(button => {
+                button.addEventListener('click', function() {
+                    const productId = parseInt(this.getAttribute('data-id'));
+                    decreaseQuantity(productId);
+                });
+            });
+            
+            document.querySelectorAll('.quantity-btn.increase').forEach(button => {
+                button.addEventListener('click', function() {
+                    const productId = parseInt(this.getAttribute('data-id'));
+                    increaseQuantity(productId);
+                });
+            });
+            
+            document.querySelectorAll('.remove-item').forEach(button => {
+                button.addEventListener('click', function() {
+                    const productId = parseInt(this.getAttribute('data-id'));
+                    removeFromCart(productId);
+                });
+            });
+        }
+
+        function decreaseQuantity(productId) {
+            const item = cart.find(item => item.id === productId);
+            if (item && item.quantity > 1) {
+                item.quantity -= 1;
+                updateCart();
+            } else {
+                removeFromCart(productId);
+            }
+        }
+
+        function increaseQuantity(productId) {
+            const item = cart.find(item => item.id === productId);
+            if (item) {
+                item.quantity += 1;
+                updateCart();
+            }
+        }
+
+        function openCart() {
+            cartModal.style.display = 'block';
+            overlay.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeCartModal() {
+            cartModal.style.display = 'none';
+            overlay.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function checkout() {
+            if (cart.length === 0) {
+                alert('Seu carrinho está vazio!');
+                return;
+            }
+            
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            alert(`Compra finalizada com sucesso! Total: MT ${total.toFixed(2)}\n\nEm uma implementação real, você seria redirecionado para a página de pagamento.`);
+            cart = [];
+            updateCart();
+            closeCartModal();
+        }
+
+        // Mapa
+        function initMap() {
+            // Coordenadas da boutique em Maputo, Moçambique
+            const boutiqueLocation = [-25.9689, 32.5699];
+            
+            // Inicializar mapa
+            const map = L.map('map').setView(boutiqueLocation, 15);
+            
+            // Adicionar camada do mapa
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+            
+            // Adicionar marcador
+            L.marker(boutiqueLocation).addTo(map)
+                .bindPopup('LUMIÈRE Boutique<br>Avenida Julius Nyerere, 123 - Maputo')
+                .openPopup();
+        }
+    </script>
+</body>
+</html>
